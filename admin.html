@@ -34,7 +34,7 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statBookings">0</div><div class="text-xs text-gray-500">Bookings</div></div>
 <div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statGallery">0</div><div class="text-xs text-gray-500">Gallery</div></div>
 <div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statPackages">0</div><div class="text-xs text-gray-500">Packages</div></div>
-<div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-green-600" id="statStatus">● Live</div><div class="text-xs text-gray-500">Test Firebase</div></div>
+<div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-green-600">● Live</div><div class="text-xs text-gray-500">Test Firebase</div></div>
 </div>
 <div class="flex gap-2 flex-wrap mb-5">
 <button onclick="showTab('bookings')" data-tab="bookings" class="tab-btn active px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">📋 Bookings</button>
@@ -47,7 +47,7 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div id="tab-bookings" class="tab-page">
 <div class="bg-white rounded-2xl p-5 shadow-sm">
 <div class="flex justify-between items-center mb-4"><h2 class="font-bold text-lg">Bookings</h2><button onclick="loadAll()" class="bg-black text-white px-4 py-2 rounded-full text-sm">Refresh</button></div>
-<div id="bookingsList" class="space-y-3"><p class="text-gray-500 text-sm">No bookings yet in TEST. Try booking from the test site.</p></div>
+<div id="bookingsList" class="space-y-3"><p class="text-gray-500 text-sm">No bookings yet in TEST.</p></div>
 </div>
 </div>
 
@@ -69,8 +69,18 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Title</label><input id="sHeroTitle" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Capturing Your Beautiful Moments"></div>
 <div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Subtitle</label><textarea id="sHeroSub" rows="2" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Premium photography & videography..."></textarea></div>
 <div class="sm:col-span-2"><label class="text-sm font-semibold">About Text</label><textarea id="sAbout" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="About ATM Studio..."></textarea></div>
-<div class="sm:col-span-2"><label class="text-sm font-semibold">About Image URL</label><input id="sAboutImg" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://... image link"></div>
-<div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Images - one link per line</label><textarea id="sHeroImgs" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://..."></textarea></div>
+<div class="sm:col-span-2 bg-yellow-50 border border-yellow-200 rounded-xl p-3">
+<label class="text-sm font-semibold">📁 About Image - Upload from Gallery</label>
+<input id="sAboutFile" type="file" accept="image/*" class="w-full mt-2 bg-white rounded-lg p-2 border">
+<input id="sAboutImg" class="w-full mt-2 border rounded-xl px-4 py-3" placeholder="Or paste image link here - will fill automatically when you upload">
+<img id="sAboutPreview" class="w-full h-32 object-cover rounded-xl mt-2 hidden">
+</div>
+<div class="sm:col-span-2 bg-yellow-50 border border-yellow-200 rounded-xl p-3">
+<label class="text-sm font-semibold">📁 Hero Images - Upload from Gallery (one by one)</label>
+<input id="sHeroFile" type="file" accept="image/*" class="w-full mt-2 bg-white rounded-lg p-2 border">
+<textarea id="sHeroImgs" rows="3" class="w-full mt-2 border rounded-xl px-4 py-3" placeholder="Hero image links - one per line. Upload will add here automatically."></textarea>
+<p class="text-xs text-gray-500">Pick a photo → it adds to the list → pick another to add more.</p>
+</div>
 </div>
 <button onclick="saveSettings()" id="saveSetBtn" class="w-full mt-5 bg-black text-white py-3.5 rounded-xl font-bold">Save Settings →</button>
 <p class="text-xs text-gray-400 mt-2 text-center">This saves ONLY to atm-test-copy, not your real site.</p>
@@ -81,8 +91,14 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div id="tab-gallery" class="tab-page hidden">
 <div class="bg-white rounded-2xl p-5 shadow-sm">
 <h2 class="font-bold text-lg mb-4">Gallery - TEST</h2>
+<div class="sm:col-span-3 bg-yellow-50 border border-yellow-200 rounded-xl p-3 mb-3">
+<label class="text-sm font-semibold">📁 Upload from your phone Gallery</label>
+<input id="gFile" type="file" accept="image/*" class="w-full mt-2 bg-white rounded-lg p-2 border">
+<p class="text-xs text-gray-500 mt-1">Pick a photo, it will fill the Image URL automatically.</p>
+<img id="gPreview" class="w-full h-40 object-cover rounded-xl mt-2 hidden">
+</div>
 <div class="grid sm:grid-cols-3 gap-3">
-<div><label class="text-sm font-semibold">Image URL *</label><input id="gUrl" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://..."></div>
+<div><label class="text-sm font-semibold">Image URL *</label><input id="gUrl" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://... or upload above"></div>
 <div><label class="text-sm font-semibold">Title</label><input id="gTitle" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="e.g. Ama's Wedding"></div>
 <div><label class="text-sm font-semibold">Category</label><select id="gCat" class="w-full mt-1 border rounded-xl px-4 py-3"><option>Wedding</option><option>Portrait</option><option>Graduation</option><option>Event</option><option>Product</option><option>Other</option></select></div>
 </div>
@@ -124,7 +140,6 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-black text-white px-5 py-3 rounded-full text-sm hidden">Saved!</div>
 
 <script>
-// TEST FIREBASE - CORRECT KEY
 const firebaseConfig = {
   apiKey: "AIzaSyAKMNx_EXOicnqVD0da5BBDMMDTXYSiJC8",
   authDomain: "atm-test-copy.firebaseapp.com",
@@ -138,6 +153,58 @@ const db = firebase.firestore();
 const auth = firebase.auth();
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),3000); }
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function readFileAsDataURL(file, cb){
+  const r = new FileReader();
+  r.onload = e => cb(e.target.result);
+  r.readAsDataURL(file);
+}
+function compressImage(file, cb){
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+  img.onload = ()=>{
+    const canvas = document.createElement('canvas');
+    let w = img.width, h = img.height;
+    const max = 1200;
+    if(w > max){ h = h * max / w; w = max; }
+    if(h > max){ w = w * max / h; h = max; }
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url);
+    cb(canvas.toDataURL('image/jpeg', 0.8));
+  };
+  img.src = url;
+}
+// UPLOAD HANDLERS - like old admin
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id==='gFile'){
+    const f=e.target.files[0]; if(!f) return;
+    toast('Loading photo...');
+    compressImage(f, (data)=>{
+      document.getElementById('gUrl').value=data;
+      const p=document.getElementById('gPreview'); p.src=data; p.classList.remove('hidden');
+      toast('✅ Photo ready! Add Title and tap Add Photo');
+    });
+  }
+  if(e.target && e.target.id==='sAboutFile'){
+    const f=e.target.files[0]; if(!f) return;
+    toast('Loading About photo...');
+    compressImage(f, (data)=>{
+      document.getElementById('sAboutImg').value=data;
+      const p=document.getElementById('sAboutPreview'); p.src=data; p.classList.remove('hidden');
+      toast('✅ About photo ready! Tap Save Settings');
+    });
+  }
+  if(e.target && e.target.id==='sHeroFile'){
+    const f=e.target.files[0]; if(!f) return;
+    toast('Loading Hero photo...');
+    compressImage(f, (data)=>{
+      const ta=document.getElementById('sHeroImgs');
+      ta.value = ta.value ? ta.value.trim() + '\n' + data : data;
+      toast('✅ Hero photo added! Pick another or tap Save Settings');
+      e.target.value='';
+    });
+  }
+});
 async function doLogin(){
   const email=document.getElementById('loginEmail').value.trim();
   const pass=document.getElementById('loginPass').value;
@@ -168,7 +235,10 @@ async function loadAll(){
       document.getElementById('sFB').value=s.facebook||''; document.getElementById('sHours').value=s.hours||'';
       document.getElementById('sHeroTitle').value=s.heroTitle||''; document.getElementById('sHeroSub').value=s.heroSubtitle||'';
       document.getElementById('sAbout').value=s.aboutText||''; document.getElementById('sAboutImg').value=s.aboutImage||'';
-      document.getElementById('sHeroImgs').value=(s.heroImages||[]).join('\n');
+      const heroVals = s.heroImages||[];
+      const shortHero = heroVals.map(u=> u.length>80 ? u.slice(0,40)+'... [uploaded photo]' : u);
+      document.getElementById('sHeroImgs').value = heroVals.join('\n');
+      if(s.aboutImage && s.aboutImage.startsWith('data:')){ const p=document.getElementById('sAboutPreview'); p.src=s.aboutImage; p.classList.remove('hidden'); }
     }
     const bSnap = await db.collection('bookings').orderBy('createdAt','desc').limit(50).get().catch(()=>null);
     const bookings = bSnap ? bSnap.docs.map(d=>({id:d.id,...d.data()})) : [];
@@ -206,8 +276,8 @@ async function saveSettings(){
   btn.textContent='Save Settings →';
 }
 async function addGallery(){
-  const url=document.getElementById('gUrl').value.trim(); if(!url){ toast('Paste image URL first'); return; }
-  try{ await db.collection('gallery').add({ url, image:url, title: document.getElementById('gTitle').value, category: document.getElementById('gCat').value, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); document.getElementById('gUrl').value=''; document.getElementById('gTitle').value=''; toast('✅ Photo added to TEST'); loadAll(); }catch(e){ toast(e.message); }
+  const url=document.getElementById('gUrl').value.trim(); if(!url){ toast('Upload a photo first or paste URL'); return; }
+  try{ await db.collection('gallery').add({ url, image:url, title: document.getElementById('gTitle').value, category: document.getElementById('gCat').value, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); document.getElementById('gUrl').value=''; document.getElementById('gTitle').value=''; document.getElementById('gFile').value=''; document.getElementById('gPreview').classList.add('hidden'); toast('✅ Photo added to TEST'); loadAll(); }catch(e){ toast(e.message); }
 }
 async function addPackage(){
   const name=document.getElementById('pName').value.trim(); const price=document.getElementById('pPrice').value; if(!name||!price){ toast('Enter name + price'); return; }
