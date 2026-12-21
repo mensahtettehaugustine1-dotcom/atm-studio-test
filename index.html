@@ -26,7 +26,6 @@ input, select, textarea { color: #111 !important; background: #fff !important; }
 </head>
 <body class="bg-white text-gray-900">
 <div id="toast" class="toast fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-black text-white px-5 py-3 rounded-full text-sm font-medium shadow-2xl hidden items-center gap-2"><span id="toastMsg"></span></div>
-
 <div class="bg-black text-white text-xs sm:text-sm py-2 px-4">
 <div class="max-w-7xl mx-auto flex justify-between items-center">
 <div class="flex items-center gap-4">
@@ -41,7 +40,6 @@ input, select, textarea { color: #111 !important; background: #fff !important; }
 </div>
 </div>
 </div>
-
 <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">
 <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
 <a href="#" class="flex items-center gap-2"><div class="w-10 h-10 bg-black rounded-full flex items-center justify-center"><span class="text-white font-bold text-sm">ATM</span></div><div><div class="font-display font-bold text-xl leading-none" id="navBiz">ATM Studio</div><div class="text-[11px] tracking-widest text-gray-500 uppercase" id="navTag">Premium Photography</div></div></a>
@@ -50,7 +48,6 @@ input, select, textarea { color: #111 !important; background: #fff !important; }
 </div>
 <div id="mobileMenu" class="hidden md:hidden border-t px-4 py-3 flex flex-col gap-3 text-sm font-medium"><a href="#gallery">Gallery</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#booking" class="bg-black text-white text-center py-2 rounded-full">Book Now</a></div>
 </nav>
-
 <section class="hero-bg text-white relative overflow-hidden">
 <div id="heroSlides" class="absolute inset-0"></div>
 <div class="absolute inset-0 bg-black/60"></div>
@@ -61,7 +58,6 @@ input, select, textarea { color: #111 !important; background: #fff !important; }
 <div class="mt-8 flex flex-wrap justify-center gap-3"><a href="#booking" class="bg-gold text-black px-7 py-3.5 rounded-full font-bold">Book Your Session →</a><a href="#gallery" class="bg-white/10 border border-white/30 px-7 py-3.5 rounded-full font-semibold">View Gallery</a></div>
 </div>
 </section>
-
 <section id="gallery" class="py-14 max-w-7xl mx-auto px-4">
 <div class="flex flex-wrap justify-between items-end gap-3 mb-6"><div><h2 class="font-display text-3xl sm:text-4xl font-bold">Our Work</h2><p class="text-gray-500 mt-1">Real moments from real clients</p></div><div class="flex gap-2 flex-wrap" id="filterBtns"></div></div>
 <div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
@@ -106,29 +102,26 @@ input, select, textarea { color: #111 !important; background: #fff !important; }
 <!-- LIGHTBOX -->
 <div id="lightbox" class="modal fixed inset-0 z-[100] bg-black/90 items-center justify-center p-4" onclick="closeLightbox()"><button class="absolute top-4 right-4 text-white text-3xl">×</button><img id="lightboxImg" class="max-h-[85vh] max-w-full rounded-lg object-contain"><div id="lightboxCap" class="absolute bottom-5 left-0 right-0 text-center text-white text-sm"></div></div>
 <script>
-// TEST FIREBASE - atm-test-copy ONLY - will NOT touch real site
+// TEST FIREBASE - CORRECT KEY - atm-test-copy ONLY
 const firebaseConfig = {
-  apiKey: "AIzaSyBOMeK9u2FzM1jNk0Ff7v3j6M4w1yF7qX4",
+  apiKey: "AIzaSyAKMNx_EXOicnqVD0da5BBDMMDTXYSiJC8",
   authDomain: "atm-test-copy.firebaseapp.com",
   projectId: "atm-test-copy",
   storageBucket: "atm-test-copy.firebasestorage.app",
-  messagingSenderId: "1082081621999",
-  appId: "1:1082081621999:web:0d26e6dbf1c94d54dbb8eb"
+  messagingSenderId: "199641041045",
+  appId: "1:199641041045:web:caf5a9627d5c21352ef39c"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-
 let SETTINGS = {};
 let PACKAGES = [];
 let SERVICES = [];
 let GALLERY = [];
 let TESTIMONIALS = [];
 let currentFilter = 'All';
-
 function toast(m){ const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=m; t.classList.remove('hidden'); t.classList.add('flex'); setTimeout(()=>{ t.classList.add('hidden'); t.classList.remove('flex'); },3500); }
 function toggleMobile(){ document.getElementById('mobileMenu').classList.toggle('hidden'); }
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
 async function loadSite(){
   try{
     const doc = await db.collection('settings').doc('site').get();
@@ -147,7 +140,6 @@ async function loadSite(){
     renderAll();
   }catch(e){ console.log(e); renderAll(); }
 }
-
 function renderAll(){
   const s = SETTINGS||{};
   const biz = s.bizName||'ATM Studio';
