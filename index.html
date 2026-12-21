@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATM Studio - Test Copy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { font-family: 'Inter', sans-serif; }
+.font-display { font-family: 'Playfair Display', serif; }
+.hero-bg { background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2d2d2d 100%); }
+.gold { color: #d4af37; } .bg-gold { background-color: #d4af37; }
+.card-hover { transition: all .3s ease; } .card-hover:hover { transform: translateY(-5px); }
+.gallery-item { transition: all .3s ease; cursor: pointer; }
+.modal { display: none; } .modal.active { display: flex; }
+input, select, textarea { color: #111 !important; background: #fff !important; }
+.hero-slide { transition: opacity 1s ease-in-out; }
+.toast { animation: slideIn .3s ease; }
+@keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body class="bg-white text-gray-900">
+<div id="toast" class="toast fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-black text-white px-5 py-3 rounded-full text-sm font-medium shadow-2xl hidden items-center gap-2"><span id="toastMsg"></span></div>
+
+<div class="bg-black text-white text-xs sm:text-sm py-2 px-4">
+<div class="max-w-7xl mx-auto flex justify-between items-center">
+<div class="flex items-center gap-4">
+<span><i class="fas fa-phone gold"></i> <span id="topPhone">+233 55 123 4567</span></span>
+<span class="hidden sm:inline"><i class="fas fa-map-marker-alt gold"></i> <span id="topCity">Accra, Ghana</span></span>
+</div>
+<div class="flex items-center gap-3">
+<a id="topIG" href="#" target="_blank"><i class="fab fa-instagram"></i></a>
+<a id="topTT" href="#" target="_blank"><i class="fab fa-tiktok"></i></a>
+<a id="topWA" href="#" target="_blank"><i class="fab fa-whatsapp"></i></a>
+<a id="topFB" href="#" target="_blank"><i class="fab fa-facebook"></i></a>
+</div>
+</div>
+</div>
+
+<nav class="sticky top-0 z-50 bg-white/95 backdrop-blur shadow-sm">
+<div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+<a href="#" class="flex items-center gap-2"><div class="w-10 h-10 bg-black rounded-full flex items-center justify-center"><span class="text-white font-bold text-sm">ATM</span></div><div><div class="font-display font-bold text-xl leading-none" id="navBiz">ATM Studio</div><div class="text-[11px] tracking-widest text-gray-500 uppercase" id="navTag">Premium Photography</div></div></a>
+<div class="hidden md:flex items-center gap-7 text-sm font-medium"><a href="#gallery">Gallery</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+<div class="flex items-center gap-2"><a href="#booking" class="hidden sm:inline-flex bg-black text-white px-4 py-2 rounded-full text-sm font-semibold">Book Now</a><button onclick="toggleMobile()" class="md:hidden w-10 h-10 flex items-center justify-center"><i class="fas fa-bars text-xl"></i></button></div>
+</div>
+<div id="mobileMenu" class="hidden md:hidden border-t px-4 py-3 flex flex-col gap-3 text-sm font-medium"><a href="#gallery">Gallery</a><a href="#services">Services</a><a href="#packages">Packages</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#booking" class="bg-black text-white text-center py-2 rounded-full">Book Now</a></div>
+</nav>
+
+<section class="hero-bg text-white relative overflow-hidden">
+<div id="heroSlides" class="absolute inset-0"></div>
+<div class="absolute inset-0 bg-black/60"></div>
+<div class="relative max-w-7xl mx-auto px-4 py-16 sm:py-24 text-center">
+<div class="inline-flex items-center gap-2 bg-white/10 px-4 py-1.5 rounded-full text-xs sm:text-sm mb-5"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> Now Booking • <span id="heroCity2">Accra</span></div>
+<h1 class="font-display text-4xl sm:text-6xl lg:text-7xl font-bold leading-[1.05]" id="heroTitle">Capturing Your<br><span class="gold italic">Beautiful Moments</span></h1>
+<p class="mt-5 text-gray-300 max-w-2xl mx-auto text-base sm:text-lg" id="heroSub">Premium photography & videography for weddings, graduations, portraits, events & brands.</p>
+<div class="mt-8 flex flex-wrap justify-center gap-3"><a href="#booking" class="bg-gold text-black px-7 py-3.5 rounded-full font-bold">Book Your Session →</a><a href="#gallery" class="bg-white/10 border border-white/30 px-7 py-3.5 rounded-full font-semibold">View Gallery</a></div>
+</div>
+</section>
+
+<section id="gallery" class="py-14 max-w-7xl mx-auto px-4">
+<div class="flex flex-wrap justify-between items-end gap-3 mb-6"><div><h2 class="font-display text-3xl sm:text-4xl font-bold">Our Work</h2><p class="text-gray-500 mt-1">Real moments from real clients</p></div><div class="flex gap-2 flex-wrap" id="filterBtns"></div></div>
+<div id="galleryGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+<p id="galleryEmpty" class="hidden text-center text-gray-500 py-10">No photos yet. Check back soon.</p>
+</section>
+<!-- SERVICES -->
+<section id="services" class="py-14 bg-gray-50"><div class="max-w-7xl mx-auto px-4"><h2 class="font-display text-3xl sm:text-4xl font-bold text-center">What We Do</h2><p class="text-center text-gray-500 mt-2 mb-8">Everything you need, one studio.</p><div id="servicesGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div></div></section>
+
+<!-- PACKAGES -->
+<section id="packages" class="py-14 max-w-7xl mx-auto px-4"><h2 class="font-display text-3xl sm:text-4xl font-bold text-center">Packages & Pricing</h2><p class="text-center text-gray-500 mt-2 mb-8">Transparent pricing. No hidden fees.</p><div id="packagesGrid" class="grid md:grid-cols-3 gap-5"></div></section>
+
+<!-- ABOUT -->
+<section id="about" class="py-14 bg-black text-white"><div class="max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-10 items-center"><div><h2 class="font-display text-3xl sm:text-4xl font-bold">About <span class="gold">ATM Studio</span></h2><p class="text-gray-300 mt-4 leading-relaxed" id="aboutText">We are a premium photography & videography studio in Accra, helping people preserve their most important moments with timeless, beautiful imagery.</p><div class="mt-6 space-y-3 text-sm"><div>✓ Professional lighting, cameras & editing</div><div>✓ On-location & in-studio sessions</div><div>✓ Fast turnaround & online gallery delivery</div></div><a href="#booking" class="inline-block mt-7 bg-gold text-black px-6 py-3 rounded-full font-bold">Work With Us →</a></div><div id="aboutImgWrap" class="rounded-2xl overflow-hidden bg-gray-800 min-h-[280px] flex items-center justify-center text-gray-500">Your studio photo here</div></div></section>
+
+<!-- TESTIMONIALS -->
+<section class="py-14 max-w-7xl mx-auto px-4"><h2 class="font-display text-3xl font-bold text-center">What Clients Say</h2><div id="testiGrid" class="grid md:grid-cols-3 gap-5 mt-8"></div></section>
+
+<!-- BOOKING -->
+<section id="booking" class="py-14 bg-gray-50"><div class="max-w-4xl mx-auto px-4"><div class="bg-white rounded-3xl shadow-xl overflow-hidden"><div class="bg-black text-white p-6 sm:p-8"><h2 class="font-display text-3xl font-bold">Book Your Session</h2><p class="text-gray-300 mt-1 text-sm">Fill this form - we will confirm on WhatsApp within a few hours.</p></div>
+<div class="p-6 sm:p-8">
+<div class="grid sm:grid-cols-2 gap-4">
+<div><label class="text-sm font-semibold">Full Name *</label><input id="bkName" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="Your full name"></div>
+<div><label class="text-sm font-semibold">Phone / WhatsApp *</label><input id="bkPhone" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="055 123 4567"></div>
+<div><label class="text-sm font-semibold">Service *</label><select id="bkService" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none"></select></div>
+<div><label class="text-sm font-semibold">Package</label><select id="bkPackage" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none"><option value="">Select package (optional)</option></select></div>
+<div><label class="text-sm font-semibold">Preferred Date *</label><input id="bkDate" type="date" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none"></div>
+<div><label class="text-sm font-semibold">Preferred Time</label><select id="bkTime" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none"><option>Morning (8am - 11am)</option><option>Afternoon (12pm - 3pm)</option><option>Evening (4pm - 7pm)</option><option>Flexible</option></select></div>
+<div><label class="text-sm font-semibold">Location</label><input id="bkLocation" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="Where should we shoot?"></div>
+<div><label class="text-sm font-semibold">Budget (GHS)</label><input id="bkBudget" type="number" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="e.g. 800"></div>
+<div class="sm:col-span-2"><label class="text-sm font-semibold">Tell us about your shoot</label><textarea id="bkNotes" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="Wedding at... Graduation... etc."></textarea></div>
+</div>
+<div class="mt-5 bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm"><b>How it works:</b> 1. Submit → 2. We confirm on WhatsApp → 3. Pay deposit to secure date → 4. Shoot day!</div>
+<button onclick="submitBooking()" id="bkBtn" class="w-full mt-5 bg-black text-white py-4 rounded-xl font-bold text-lg">Submit Booking Request →</button>
+<p class="text-center text-xs text-gray-500 mt-3">Or book faster on WhatsApp: <a id="bkWA" href="#" class="font-bold text-green-600 underline">Chat on WhatsApp</a></p>
+</div></div></div></section>
+
+<!-- CONTACT -->
+<section id="contact" class="py-14 max-w-7xl mx-auto px-4"><h2 class="font-display text-3xl font-bold text-center">Visit Us</h2><div class="grid md:grid-cols-3 gap-5 mt-8 text-center"><div class="bg-gray-50 rounded-2xl p-6"><div class="text-2xl mb-2">📍</div><b>Location</b><p class="text-gray-600 text-sm mt-1" id="contactAddr">Accra, Ghana</p></div><div class="bg-gray-50 rounded-2xl p-6"><div class="text-2xl mb-2">📞</div><b>Phone</b><p class="text-gray-600 text-sm mt-1" id="contactPhone">+233 55 123 4567</p><p class="text-gray-600 text-sm" id="contactEmail">hello@atmstudio.com</p></div><div class="bg-gray-50 rounded-2xl p-6"><div class="text-2xl mb-2">🕐</div><b>Hours</b><p class="text-gray-600 text-sm mt-1" id="contactHours">Mon - Sat: 8am - 7pm<br>Sun: By Appointment</p></div></div></section>
+
+<footer class="bg-black text-white py-8 text-center text-sm text-gray-400"><div class="font-display text-white text-xl font-bold" id="footBiz">ATM Studio</div><p class="mt-1" id="footTag">Premium Photography & Videography • Accra</p><p class="mt-3 text-xs">© 2026 ATM Studio. All rights reserved. TEST COPY</p></footer>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" class="modal fixed inset-0 z-[100] bg-black/90 items-center justify-center p-4" onclick="closeLightbox()"><button class="absolute top-4 right-4 text-white text-3xl">×</button><img id="lightboxImg" class="max-h-[85vh] max-w-full rounded-lg object-contain"><div id="lightboxCap" class="absolute bottom-5 left-0 right-0 text-center text-white text-sm"></div></div>
+<script>
+// TEST FIREBASE - atm-test-copy ONLY - will NOT touch real site
+const firebaseConfig = {
+  apiKey: "AIzaSyBOMeK9u2FzM1jNk0Ff7v3j6M4w1yF7qX4",
+  authDomain: "atm-test-copy.firebaseapp.com",
+  projectId: "atm-test-copy",
+  storageBucket: "atm-test-copy.firebasestorage.app",
+  messagingSenderId: "1082081621999",
+  appId: "1:1082081621999:web:0d26e6dbf1c94d54dbb8eb"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let SETTINGS = {};
+let PACKAGES = [];
+let SERVICES = [];
+let GALLERY = [];
+let TESTIMONIALS = [];
+let currentFilter = 'All';
+
+function toast(m){ const t=document.getElementById('toast'); document.getElementById('toastMsg').textContent=m; t.classList.remove('hidden'); t.classList.add('flex'); setTimeout(()=>{ t.classList.add('hidden'); t.classList.remove('flex'); },3500); }
+function toggleMobile(){ document.getElementById('mobileMenu').classList.toggle('hidden'); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function loadSite(){
+  try{
+    const doc = await db.collection('settings').doc('site').get();
+    if(doc.exists){ SETTINGS = doc.data(); } else { SETTINGS = {}; }
+    const pSnap = await db.collection('settings').doc('site').collection('packages').get().catch(()=>null);
+    PACKAGES = pSnap ? pSnap.docs.map(d=>({id:d.id,...d.data()})) : (SETTINGS.packages||[]);
+    const sSnap = await db.collection('settings').doc('site').collection('services').get().catch(()=>null);
+    SERVICES = sSnap ? sSnap.docs.map(d=>({id:d.id,...d.data()})) : (SETTINGS.services||[]);
+    const gSnap = await db.collection('gallery').orderBy('createdAt','desc').limit(24).get().catch(()=>null);
+    GALLERY = gSnap ? gSnap.docs.map(d=>({id:d.id,...d.data()})) : (SETTINGS.galleryImages||[]);
+    const tSnap = await db.collection('testimonials').get().catch(()=>null);
+    TESTIMONIALS = tSnap ? tSnap.docs.map(d=>({id:d.id,...d.data()})) : (SETTINGS.testimonials||[]);
+    if(!PACKAGES.length) PACKAGES = [{name:'Portrait Session',price:350,desc:'1 hour • 15 edited photos • 1 outfit',features:['1 hour shoot','15 edited photos','Online gallery']},{name:'Event Coverage',price:1200,desc:'Full day • 100+ edited photos',features:['Full day coverage','100+ edited photos','Highlight video']},{name:'Wedding Package',price:2500,desc:'Full day • Photo + Video',features:['Photo + Video','300+ edited photos','Highlight film','Album']}];
+    if(!SERVICES.length) SERVICES = [{name:'Portraits',desc:'Studio & outdoor portraits',icon:'👤'},{name:'Weddings',desc:'Full day wedding photo + video',icon:'💍'},{name:'Events',desc:'Parties, graduations, corporate',icon:'🎉'},{name:'Product',desc:'Product & brand photography',icon:'📦'},{name:'Graduation',desc:'Graduation shoots & celebrations',icon:'🎓'},{name:'Videography',desc:'Music videos, ads & highlights',icon:'🎬'}];
+    if(!TESTIMONIALS.length) TESTIMONIALS = [{name:'Ama K.',text:'Best studio in Accra! My graduation photos were beautiful.',role:'Graduation Client'},{name:'Kwame M.',text:'Professional from start to finish. Highly recommended.',role:'Wedding Client'},{name:'Efua A.',text:'Fast delivery and amazing quality. Will book again!',role:'Portrait Client'}];
+    renderAll();
+  }catch(e){ console.log(e); renderAll(); }
+}
+
+function renderAll(){
+  const s = SETTINGS||{};
+  const biz = s.bizName||'ATM Studio';
+  document.getElementById('navBiz').textContent=biz; document.getElementById('footBiz').textContent=biz;
+  document.getElementById('navTag').textContent=s.tagline||'Premium Photography';
+  document.getElementById('footTag').textContent=(s.tagline||'Premium Photography')+' • '+(s.city||'Accra');
+  document.getElementById('topPhone').textContent=s.phone||'+233 55 123 4567';
+  document.getElementById('topCity').textContent=s.city||'Accra, Ghana';
+  document.getElementById('heroCity2').textContent=s.city||'Accra';
+  document.getElementById('heroTitle').innerHTML=s.heroTitle||'Capturing Your<br><span class="gold italic">Beautiful Moments</span>';
+  document.getElementById('heroSub').textContent=s.heroSubtitle||'Premium photography & videography for weddings, graduations, portraits, events & brands.';
+  document.getElementById('aboutText').textContent=s.aboutText||document.getElementById('aboutText').textContent;
+  document.getElementById('contactAddr').textContent=s.address||'Accra, Ghana';
+  document.getElementById('contactPhone').textContent=s.phone||'+233 55 123 4567';
+  document.getElementById('contactEmail').textContent=s.email||'hello@atmstudio.com';
+  document.getElementById('contactHours').innerHTML=(s.hours||'Mon - Sat: 8am - 7pm<br>Sun: By Appointment').replace(/\n/g,'<br>');
+  const wa = s.whatsapp||'233551234567';
+  document.getElementById('topWA').href='https://wa.me/'+wa;
+  document.getElementById('bkWA').href='https://wa.me/'+wa+'?text='+encodeURIComponent('Hi ATM Studio, I want to book a session!');
+  if(s.instagram) document.getElementById('topIG').href=s.instagram;
+  if(s.tiktok) document.getElementById('topTT').href=s.tiktok;
+  if(s.facebook) document.getElementById('topFB').href=s.facebook;
+  const heroImgs = s.heroImages||[];
+  const hs=document.getElementById('heroSlides');
+  if(heroImgs.length){ hs.innerHTML=heroImgs.map((u,i)=>`<div class="hero-slide absolute inset-0" style="opacity:${i===0?1:0}"><img src="${esc(u)}" class="w-full h-full object-cover"></div>`).join(''); let idx=0; setInterval(()=>{ const slides=hs.querySelectorAll('.hero-slide'); if(!slides.length) return; slides[idx].style.opacity=0; idx=(idx+1)%slides.length; slides[idx].style.opacity=1; },5000); }
+  if(s.aboutImage){ document.getElementById('aboutImgWrap').innerHTML=`<img src="${esc(s.aboutImage)}" class="w-full h-full object-cover">`; }
+  const cats=['All',...new Set(GALLERY.map(g=>g.category).filter(Boolean))];
+  document.getElementById('filterBtns').innerHTML=cats.map(c=>`<button onclick="setFilter('${esc(c)}')" class="px-4 py-2 rounded-full text-sm ${c===currentFilter?'bg-black text-white':'bg-gray-100'}">${esc(c)}</button>`).join('');
+  renderGallery(); renderServices(); renderPackages(); renderTesti(); renderBookingOptions();
+}
+function renderGallery(){
+  const grid=document.getElementById('galleryGrid');
+  const list=GALLERY.filter(g=>currentFilter==='All'||g.category===currentFilter);
+  document.getElementById('galleryEmpty').classList.toggle('hidden', list.length>0);
+  grid.innerHTML=list.map(g=>`<div class="gallery-item rounded-xl overflow-hidden bg-gray-100 aspect-[4/5]" onclick="openLightbox('${esc(g.url||g.image||'')}','${esc(g.title||'')}')"><img src="${esc(g.url||g.image||'')}" class="w-full h-full object-cover" loading="lazy"><div class="p-2 text-xs font-medium truncate">${esc(g.title||g.category||'')}</div></div>`).join('');
+}
+function setFilter(c){ currentFilter=c; renderAll(); }
+function renderServices(){
+  document.getElementById('servicesGrid').innerHTML=SERVICES.map(sv=>`<div class="bg-white rounded-2xl p-6 card-hover shadow-sm"><div class="text-3xl mb-3">${esc(sv.icon||'📸')}</div><h3 class="font-bold text-lg">${esc(sv.name||'Service')}</h3><p class="text-gray-500 text-sm mt-1">${esc(sv.desc||'')}</p><a href="#booking" class="text-sm font-bold mt-3 inline-block">Book this →</a></div>`).join('');
+}
+function renderPackages(){
+  document.getElementById('packagesGrid').innerHTML=PACKAGES.map((p,i)=>`<div class="bg-white border ${i===1?'border-yellow-400 ring-2 ring-yellow-200':''} rounded-2xl p-6 shadow-sm"><h3 class="font-bold text-lg">${esc(p.name||'Package')}</h3><div class="mt-2"><span class="font-display text-3xl font-bold">GHS ${esc(p.price||'')}</span></div><p class="text-gray-500 text-sm mt-1">${esc(p.desc||'')}</p><ul class="mt-4 space-y-2 text-sm">${(p.features||[]).map(f=>`<li>✓ ${esc(f)}</li>`).join('')}</ul><button onclick="selectPackage('${esc(p.name||'')}')" class="w-full mt-5 bg-black text-white py-3 rounded-xl font-bold">Choose This Package</button></div>`).join('');
+}
+function renderTesti(){
+  document.getElementById('testiGrid').innerHTML=TESTIMONIALS.map(t=>`<div class="bg-gray-50 rounded-2xl p-6"><div class="text-yellow-500">★★★★★</div><p class="mt-3 text-sm leading-relaxed">"${esc(t.text||'')}"</p><div class="mt-4 font-bold text-sm">${esc(t.name||'Client')}</div><div class="text-xs text-gray-500">${esc(t.role||'')}</div></div>`).join('');
+}
+function renderBookingOptions(){
+  const svc=document.getElementById('bkService'); const pkg=document.getElementById('bkPackage');
+  svc.innerHTML='<option value="">Select service</option>'+SERVICES.map(sv=>`<option>${esc(sv.name)}</option>`).join('')+'<option>Other / Custom</option>';
+  pkg.innerHTML='<option value="">Select package (optional)</option>'+PACKAGES.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} - GHS ${esc(p.price)}</option>`).join('');
+}
+function selectPackage(name){ document.getElementById('bkPackage').value=name; document.getElementById('booking').scrollIntoView({behavior:'smooth'}); toast('Package selected: '+name); }
+function openLightbox(url,cap){ if(!url) return; document.getElementById('lightboxImg').src=url; document.getElementById('lightboxCap').textContent=cap; document.getElementById('lightbox').classList.add('active'); }
+function closeLightbox(){ document.getElementById('lightbox').classList.remove('active'); }
+async function submitBooking(){
+  const name=document.getElementById('bkName').value.trim(); const phone=document.getElementById('bkPhone').value.trim(); const service=document.getElementById('bkService').value; const date=document.getElementById('bkDate').value;
+  if(!name||!phone||!service||!date){ toast('Please fill Name, Phone, Service and Date'); return; }
+  const btn=document.getElementById('bkBtn'); btn.disabled=true; btn.textContent='Sending...';
+  try{
+    await db.collection('bookings').add({ name, phone, service, package: document.getElementById('bkPackage').value, date, time: document.getElementById('bkTime').value, location: document.getElementById('bkLocation').value, budget: document.getElementById('bkBudget').value, notes: document.getElementById('bkNotes').value, status:'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp(), source:'website-test' });
+    toast('✅ Booking sent! We will confirm on WhatsApp soon.');
+    ['bkName','bkPhone','bkLocation','bkBudget','bkNotes'].forEach(id=>document.getElementById(id).value='');
+  }catch(e){ console.log(e); toast('Could not send. Please WhatsApp us directly.'); }
+  btn.disabled=false; btn.textContent='Submit Booking Request →';
+}
+document.getElementById('bkDate').min=new Date().toISOString().split('T')[0];
+loadSite();
+</script>
+</body>
+</html>
