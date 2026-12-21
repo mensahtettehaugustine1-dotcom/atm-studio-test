@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATM Studio - TEST Admin</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+* { font-family: Inter, sans-serif; }
+input, select, textarea { color:#111 !important; background:#fff !important; }
+.tab-btn.active { background:#000; color:#fff; }
+.sub-tab-btn.active { background:#d4af37; color:#000; }
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- LOGIN -->
+<div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
+<div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md">
+<div class="text-center mb-6"><div class="w-16 h-16 bg-black rounded-full mx-auto flex items-center justify-center text-white font-bold">ATM</div><h1 class="text-2xl font-bold mt-3">TEST Admin</h1><p class="text-sm text-gray-500">atm-test-copy only - safe to test</p></div>
+<label class="text-sm font-semibold">Email</label><input id="loginEmail" type="email" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="your email">
+<label class="text-sm font-semibold mt-4 block">Password</label><input id="loginPass" type="password" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="your password">
+<button onclick="doLogin()" id="loginBtn" class="w-full mt-5 bg-black text-white py-3.5 rounded-xl font-bold">Login →</button>
+<p id="loginErr" class="text-red-500 text-sm mt-3 text-center hidden"></p>
+<p class="text-center text-xs text-gray-400 mt-4">Use the same email + password you created in Firebase for TEST</p>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminBox" class="hidden">
+<div class="bg-black text-white px-4 py-3 flex justify-between items-center sticky top-0 z-50">
+<div><b>ATM TEST Admin</b> <span class="text-xs bg-yellow-400 text-black px-2 py-0.5 rounded-full ml-2">TEST COPY</span></div>
+<div class="flex gap-2"><a href="index.html" target="_blank" class="bg-white/20 px-3 py-1.5 rounded-full text-xs">View Test Site →</a><button onclick="doLogout()" class="bg-red-500 px-3 py-1.5 rounded-full text-xs font-bold">Logout</button></div>
+</div>
+
+<div class="max-w-6xl mx-auto p-4">
+<div class="grid grid-cols-4 gap-3 mb-5">
+<div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statBookings">0</div><div class="text-xs text-gray-500">Bookings</div></div>
+<div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statGallery">0</div><div class="text-xs text-gray-500">Gallery</div></div>
+<div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statPackages">0</div><div class="text-xs text-gray-500">Packages</div></div>
+<div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-green-600" id="statStatus">● Live</div><div class="text-xs text-gray-500">Test Firebase</div></div>
+</div>
+
+<div class="flex gap-2 flex-wrap mb-5">
+<button onclick="showTab('bookings')" data-tab="bookings" class="tab-btn active px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">📋 Bookings</button>
+<button onclick="showTab('settings')" data-tab="settings" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">⚙️ Settings</button>
+<button onclick="showTab('gallery')" data-tab="gallery" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">🖼️ Gallery</button>
+<button onclick="showTab('packages')" data-tab="packages" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">💰 Packages</button>
+<button onclick="showTab('services')" data-tab="services" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">📸 Services</button>
+</div>
+<!-- BOOKINGS -->
+<div id="tab-bookings" class="tab-page">
+<div class="bg-white rounded-2xl p-5 shadow-sm">
+<div class="flex justify-between items-center mb-4"><h2 class="font-bold text-lg">Bookings</h2><button onclick="loadAll()" class="bg-black text-white px-4 py-2 rounded-full text-sm">Refresh</button></div>
+<div id="bookingsList" class="space-y-3"><p class="text-gray-500 text-sm">No bookings yet in TEST. Try booking from the test site.</p></div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="tab-settings" class="tab-page hidden">
+<div class="bg-white rounded-2xl p-5 shadow-sm">
+<h2 class="font-bold text-lg mb-4">Site Settings - TEST ONLY</h2>
+<div class="grid sm:grid-cols-2 gap-4">
+<div><label class="text-sm font-semibold">Business Name</label><input id="sBiz" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="ATM Studio"></div>
+<div><label class="text-sm font-semibold">Tagline</label><input id="sTag" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Premium Photography"></div>
+<div><label class="text-sm font-semibold">Phone</label><input id="sPhone" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="+233 55 123 4567"></div>
+<div><label class="text-sm font-semibold">WhatsApp (e.g. 233551234567)</label><input id="sWA" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="233551234567"></div>
+<div><label class="text-sm font-semibold">Email</label><input id="sEmail" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="hello@atmstudio.com"></div>
+<div><label class="text-sm font-semibold">City / Address</label><input id="sAddr" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Accra, Ghana"></div>
+<div><label class="text-sm font-semibold">Instagram Link</label><input id="sIG" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://instagram.com/..."></div>
+<div><label class="text-sm font-semibold">TikTok Link</label><input id="sTT" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://tiktok.com/..."></div>
+<div><label class="text-sm font-semibold">Facebook Link</label><input id="sFB" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://facebook.com/..."></div>
+<div><label class="text-sm font-semibold">Hours</label><input id="sHours" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Mon - Sat: 8am - 7pm"></div>
+<div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Title</label><input id="sHeroTitle" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Capturing Your Beautiful Moments"></div>
+<div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Subtitle</label><textarea id="sHeroSub" rows="2" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Premium photography & videography..."></textarea></div>
+<div class="sm:col-span-2"><label class="text-sm font-semibold">About Text</label><textarea id="sAbout" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="About ATM Studio..."></textarea></div>
+<div class="sm:col-span-2"><label class="text-sm font-semibold">About Image URL</label><input id="sAboutImg" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://... image link"></div>
+<div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Images - one link per line</label><textarea id="sHeroImgs" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://...&#10;https://..."></textarea></div>
+</div>
+<button onclick="saveSettings()" id="saveSetBtn" class="w-full mt-5 bg-black text-white py-3.5 rounded-xl font-bold">Save Settings →</button>
+<p class="text-xs text-gray-400 mt-2 text-center">This saves ONLY to atm-test-copy, not your real site.</p>
+</div>
+</div>
+
+<!-- GALLERY -->
+<div id="tab-gallery" class="tab-page hidden">
+<div class="bg-white rounded-2xl p-5 shadow-sm">
+<h2 class="font-bold text-lg mb-4">Gallery - TEST</h2>
+<div class="grid sm:grid-cols-3 gap-3">
+<div><label class="text-sm font-semibold">Image URL *</label><input id="gUrl" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://..."></div>
+<div><label class="text-sm font-semibold">Title</label><input id="gTitle" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="e.g. Ama's Wedding"></div>
+<div><label class="text-sm font-semibold">Category</label><select id="gCat" class="w-full mt-1 border rounded-xl px-4 py-3"><option>Wedding</option><option>Portrait</option><option>Graduation</option><option>Event</option><option>Product</option><option>Other</option></select></div>
+</div>
+<button onclick="addGallery()" id="addGalBtn" class="w-full mt-4 bg-black text-white py-3 rounded-xl font-bold">Add Photo →</button>
+<div id="galleryList" class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-5"></div>
+</div>
+</div>
+<!-- PACKAGES -->
+<div id="tab-packages" class="tab-page hidden">
+<div class="bg-white rounded-2xl p-5 shadow-sm">
+<h2 class="font-bold text-lg mb-4">Packages - TEST</h2>
+<div class="grid sm:grid-cols-3 gap-3">
+<div><label class="text-sm font-semibold">Name *</label><input id="pName" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Portrait Session"></div>
+<div><label class="text-sm font-semibold">Price (GHS) *</label><input id="pPrice" type="number" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="350"></div>
+<div><label class="text-sm font-semibold">Short Description</label><input id="pDesc" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="1 hour • 15 photos"></div>
+<div class="sm:col-span-3"><label class="text-sm font-semibold">Features - one per line</label><textarea id="pFeat" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="1 hour shoot&#10;15 edited photos&#10;Online gallery"></textarea></div>
+</div>
+<button onclick="addPackage()" class="w-full mt-4 bg-black text-white py-3 rounded-xl font-bold">Add Package →</button>
+<div id="packagesList" class="space-y-3 mt-5"></div>
+</div>
+</div>
+
+<!-- SERVICES -->
+<div id="tab-services" class="tab-page hidden">
+<div class="bg-white rounded-2xl p-5 shadow-sm">
+<h2 class="font-bold text-lg mb-4">Services - TEST</h2>
+<div class="grid sm:grid-cols-3 gap-3">
+<div><label class="text-sm font-semibold">Name *</label><input id="svName" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Portraits"></div>
+<div><label class="text-sm font-semibold">Emoji / Icon</label><input id="svIcon" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="👤"></div>
+<div><label class="text-sm font-semibold">Description</label><input id="svDesc" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Studio & outdoor portraits"></div>
+</div>
+<button onclick="addService()" class="w-full mt-4 bg-black text-white py-3 rounded-xl font-bold">Add Service →</button>
+<div id="servicesList" class="space-y-3 mt-5"></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-black text-white px-5 py-3 rounded-full text-sm hidden">Saved!</div>
+
+<script>
+// TEST FIREBASE - atm-test-copy ONLY
+const firebaseConfig = {
+  apiKey: "AIzaSyBOMeK9u2FzM1jNk0Ff7v3j6M4w1yF7qX4",
+  authDomain: "atm-test-copy.firebaseapp.com",
+  projectId: "atm-test-copy",
+  storageBucket: "atm-test-copy.firebasestorage.app",
+  messagingSenderId: "1082081621999",
+  appId: "1:1082081621999:web:0d26e6dbf1c94d54dbb8eb"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),3000); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('loginErr');
+  if(!email||!pass){ err.textContent='Enter email and password'; err.classList.remove('hidden'); return; }
+  document.getElementById('loginBtn').textContent='Logging in...';
+  try{ await auth.signInWithEmailAndPassword(email,pass); }catch(e){ err.textContent='Login failed: '+e.message; err.classList.remove('hidden'); document.getElementById('loginBtn').textContent='Login →'; }
+}
+async function doLogout(){ await auth.signOut(); }
+auth.onAuthStateChanged(user=>{
+  if(user){ document.getElementById('loginBox').classList.add('hidden'); document.getElementById('adminBox').classList.remove('hidden'); loadAll(); }
+  else { document.getElementById('loginBox').classList.remove('hidden'); document.getElementById('adminBox').classList.add('hidden'); document.getElementById('loginBtn').textContent='Login →'; }
+});
+function showTab(name){
+  document.querySelectorAll('.tab-page').forEach(el=>el.classList.add('hidden'));
+  document.getElementById('tab-'+name).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+}
+async function loadAll(){
+  try{
+    const sDoc = await db.collection('settings').doc('site').get();
+    if(sDoc.exists){ const s=sDoc.data();
+      document.getElementById('sBiz').value=s.bizName||''; document.getElementById('sTag').value=s.tagline||'';
+      document.getElementById('sPhone').value=s.phone||''; document.getElementById('sWA').value=s.whatsapp||'';
+      document.getElementById('sEmail').value=s.email||''; document.getElementById('sAddr').value=s.address||s.city||'';
+      document.getElementById('sIG').value=s.instagram||''; document.getElementById('sTT').value=s.tiktok||'';
+      document.getElementById('sFB').value=s.facebook||''; document.getElementById('sHours').value=s.hours||'';
+      document.getElementById('sHeroTitle').value=s.heroTitle||''; document.getElementById('sHeroSub').value=s.heroSubtitle||'';
+      document.getElementById('sAbout').value=s.aboutText||''; document.getElementById('sAboutImg').value=s.aboutImage||'';
+      document.getElementById('sHeroImgs').value=(s.heroImages||[]).join('\n');
+    }
+    const bSnap = await db.collection('bookings').orderBy('createdAt','desc').limit(50).get().catch(()=>null);
+    const bookings = bSnap ? bSnap.docs.map(d=>({id:d.id,...d.data()})) : [];
+    document.getElementById('statBookings').textContent=bookings.length;
+    document.getElementById('bookingsList').innerHTML = bookings.length ? bookings.map(b=>`<div class="border rounded-xl p-4 flex justify-between gap-3"><div><b>${esc(b.name||'')}</b> - ${esc(b.service||'')} ${b.package?`(${esc(b.package)})`:''}<div class="text-sm text-gray-500">${esc(b.phone||'')} • ${esc(b.date||'')} • ${esc(b.time||'')}</div><div class="text-sm">${esc(b.notes||'')} ${b.location?`• ${esc(b.location)}`:''}</div></div><div class="flex flex-col gap-2"><span class="text-xs bg-yellow-100 px-2 py-1 rounded-full text-center">${esc(b.status||'pending')}</span><button onclick="delDoc('bookings','${b.id}')" class="text-red-500 text-xs">Delete</button></div></div>`).join('') : '<p class="text-gray-500 text-sm">No bookings yet in TEST.</p>';
+    const gSnap = await db.collection('gallery').orderBy('createdAt','desc').get().catch(()=>null);
+    const gal = gSnap ? gSnap.docs.map(d=>({id:d.id,...d.data()})) : [];
+    document.getElementById('statGallery').textContent=gal.length;
+    document.getElementById('galleryList').innerHTML = gal.map(g=>`<div class="border rounded-xl overflow-hidden"><img src="${esc(g.url||g.image||'')}" class="w-full h-32 object-cover"><div class="p-2"><div class="text-sm font-semibold truncate">${esc(g.title||'')}</div><div class="text-xs text-gray-500">${esc(g.category||'')}</div><button onclick="delDoc('gallery','${g.id}')" class="text-red-500 text-xs mt-1">Delete</button></div></div>`).join('');
+    const pSnap = await db.collection('settings').doc('site').collection('packages').get().catch(()=>null);
+    const pkgs = pSnap ? pSnap.docs.map(d=>({id:d.id,...d.data()})) : [];
+    document.getElementById('statPackages').textContent=pkgs.length;
+    document.getElementById('packagesList').innerHTML = pkgs.map(p=>`<div class="border rounded-xl p-4 flex justify-between"><div><b>${esc(p.name)}</b> - GHS ${esc(p.price)}<div class="text-sm text-gray-500">${esc(p.desc||'')}</div></div><button onclick="delSub('packages','${p.id}')" class="text-red-500 text-sm">Delete</button></div>`).join('') || '<p class="text-gray-500 text-sm">No packages yet.</p>';
+    const svSnap = await db.collection('settings').doc('site').collection('services').get().catch(()=>null);
+    const svcs = svSnap ? svSnap.docs.map(d=>({id:d.id,...d.data()})) : [];
+    document.getElementById('servicesList').innerHTML = svcs.map(s=>`<div class="border rounded-xl p-4 flex justify-between"><div><b>${esc(s.icon||'')} ${esc(s.name)}</b><div class="text-sm text-gray-500">${esc(s.desc||'')}</div></div><button onclick="delSub('services','${s.id}')" class="text-red-500 text-sm">Delete</button></div>`).join('') || '<p class="text-gray-500 text-sm">No services yet.</p>';
+  }catch(e){ console.log(e); toast('Error loading: '+e.message); }
+}
+async function saveSettings(){
+  const btn=document.getElementById('saveSetBtn'); btn.textContent='Saving...';
+  try{
+    await db.collection('settings').doc('site').set({
+      bizName: document.getElementById('sBiz').value, tagline: document.getElementById('sTag').value,
+      phone: document.getElementById('sPhone').value, whatsapp: document.getElementById('sWA').value,
+      email: document.getElementById('sEmail').value, address: document.getElementById('sAddr').value, city: document.getElementById('sAddr').value,
+      instagram: document.getElementById('sIG').value, tiktok: document.getElementById('sTT').value, facebook: document.getElementById('sFB').value,
+      hours: document.getElementById('sHours').value, heroTitle: document.getElementById('sHeroTitle').value,
+      heroSubtitle: document.getElementById('sHeroSub').value, aboutText: document.getElementById('sAbout').value,
+      aboutImage: document.getElementById('sAboutImg').value,
+      heroImages: document.getElementById('sHeroImgs').value.split('\n').map(x=>x.trim()).filter(Boolean),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, {merge:true});
+    toast('✅ Settings saved to TEST');
+  }catch(e){ toast('Error: '+e.message); }
+  btn.textContent='Save Settings →';
+}
+async function addGallery(){
+  const url=document.getElementById('gUrl').value.trim(); if(!url){ toast('Paste image URL first'); return; }
+  try{ await db.collection('gallery').add({ url, image:url, title: document.getElementById('gTitle').value, category: document.getElementById('gCat').value, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); document.getElementById('gUrl').value=''; document.getElementById('gTitle').value=''; toast('✅ Photo added to TEST'); loadAll(); }catch(e){ toast(e.message); }
+}
+async function addPackage(){
+  const name=document.getElementById('pName').value.trim(); const price=document.getElementById('pPrice').value; if(!name||!price){ toast('Enter name + price'); return; }
+  try{ await db.collection('settings').doc('site').collection('packages').add({ name, price: Number(price), desc: document.getElementById('pDesc').value, features: document.getElementById('pFeat').value.split('\n').map(x=>x.trim()).filter(Boolean), createdAt: firebase.firestore.FieldValue.serverTimestamp() }); toast('✅ Package added'); loadAll(); }catch(e){ toast(e.message); }
+}
+async function addService(){
+  const name=document.getElementById('svName').value.trim(); if(!name){ toast('Enter service name'); return; }
+  try{ await db.collection('settings').doc('site').collection('services').add({ name, icon: document.getElementById('svIcon').value||'📸', desc: document.getElementById('svDesc').value, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); toast('✅ Service added'); loadAll(); }catch(e){ toast(e.message); }
+}
+async function delDoc(col,id){ if(!confirm('Delete this?')) return; await db.collection(col).doc(id).delete(); loadAll(); }
+async function delSub(sub,id){ if(!confirm('Delete this?')) return; await db.collection('settings').doc('site').collection(sub).doc(id).delete(); loadAll(); }
+</script>
+</body>
+</html>
