@@ -12,12 +12,9 @@
 * { font-family: Inter, sans-serif; }
 input, select, textarea { color:#111 !important; background:#fff !important; }
 .tab-btn.active { background:#000; color:#fff; }
-.sub-tab-btn.active { background:#d4af37; color:#000; }
 </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
-
-<!-- LOGIN -->
 <div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
 <div class="bg-white rounded-3xl shadow-xl p-8 w-full max-w-md">
 <div class="text-center mb-6"><div class="w-16 h-16 bg-black rounded-full mx-auto flex items-center justify-center text-white font-bold">ATM</div><h1 class="text-2xl font-bold mt-3">TEST Admin</h1><p class="text-sm text-gray-500">atm-test-copy only - safe to test</p></div>
@@ -25,17 +22,13 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <label class="text-sm font-semibold mt-4 block">Password</label><input id="loginPass" type="password" class="w-full mt-1 border rounded-xl px-4 py-3 outline-none" placeholder="your password">
 <button onclick="doLogin()" id="loginBtn" class="w-full mt-5 bg-black text-white py-3.5 rounded-xl font-bold">Login →</button>
 <p id="loginErr" class="text-red-500 text-sm mt-3 text-center hidden"></p>
-<p class="text-center text-xs text-gray-400 mt-4">Use the same email + password you created in Firebase for TEST</p>
 </div>
 </div>
-
-<!-- ADMIN -->
 <div id="adminBox" class="hidden">
 <div class="bg-black text-white px-4 py-3 flex justify-between items-center sticky top-0 z-50">
 <div><b>ATM TEST Admin</b> <span class="text-xs bg-yellow-400 text-black px-2 py-0.5 rounded-full ml-2">TEST COPY</span></div>
 <div class="flex gap-2"><a href="index.html" target="_blank" class="bg-white/20 px-3 py-1.5 rounded-full text-xs">View Test Site →</a><button onclick="doLogout()" class="bg-red-500 px-3 py-1.5 rounded-full text-xs font-bold">Logout</button></div>
 </div>
-
 <div class="max-w-6xl mx-auto p-4">
 <div class="grid grid-cols-4 gap-3 mb-5">
 <div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statBookings">0</div><div class="text-xs text-gray-500">Bookings</div></div>
@@ -43,7 +36,6 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold" id="statPackages">0</div><div class="text-xs text-gray-500">Packages</div></div>
 <div class="bg-white rounded-2xl p-4 text-center"><div class="text-2xl font-bold text-green-600" id="statStatus">● Live</div><div class="text-xs text-gray-500">Test Firebase</div></div>
 </div>
-
 <div class="flex gap-2 flex-wrap mb-5">
 <button onclick="showTab('bookings')" data-tab="bookings" class="tab-btn active px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">📋 Bookings</button>
 <button onclick="showTab('settings')" data-tab="settings" class="tab-btn px-4 py-2 rounded-full text-sm font-semibold bg-white shadow">⚙️ Settings</button>
@@ -78,7 +70,7 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Subtitle</label><textarea id="sHeroSub" rows="2" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="Premium photography & videography..."></textarea></div>
 <div class="sm:col-span-2"><label class="text-sm font-semibold">About Text</label><textarea id="sAbout" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="About ATM Studio..."></textarea></div>
 <div class="sm:col-span-2"><label class="text-sm font-semibold">About Image URL</label><input id="sAboutImg" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://... image link"></div>
-<div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Images - one link per line</label><textarea id="sHeroImgs" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://...&#10;https://..."></textarea></div>
+<div class="sm:col-span-2"><label class="text-sm font-semibold">Hero Images - one link per line</label><textarea id="sHeroImgs" rows="3" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="https://..."></textarea></div>
 </div>
 <button onclick="saveSettings()" id="saveSetBtn" class="w-full mt-5 bg-black text-white py-3.5 rounded-xl font-bold">Save Settings →</button>
 <p class="text-xs text-gray-400 mt-2 text-center">This saves ONLY to atm-test-copy, not your real site.</p>
@@ -94,7 +86,7 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 <div><label class="text-sm font-semibold">Title</label><input id="gTitle" class="w-full mt-1 border rounded-xl px-4 py-3" placeholder="e.g. Ama's Wedding"></div>
 <div><label class="text-sm font-semibold">Category</label><select id="gCat" class="w-full mt-1 border rounded-xl px-4 py-3"><option>Wedding</option><option>Portrait</option><option>Graduation</option><option>Event</option><option>Product</option><option>Other</option></select></div>
 </div>
-<button onclick="addGallery()" id="addGalBtn" class="w-full mt-4 bg-black text-white py-3 rounded-xl font-bold">Add Photo →</button>
+<button onclick="addGallery()" class="w-full mt-4 bg-black text-white py-3 rounded-xl font-bold">Add Photo →</button>
 <div id="galleryList" class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-5"></div>
 </div>
 </div>
@@ -129,26 +121,23 @@ input, select, textarea { color:#111 !important; background:#fff !important; }
 
 </div>
 </div>
-
 <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[999] bg-black text-white px-5 py-3 rounded-full text-sm hidden">Saved!</div>
 
 <script>
-// TEST FIREBASE - atm-test-copy ONLY
+// TEST FIREBASE - CORRECT KEY
 const firebaseConfig = {
-  apiKey: "AIzaSyBOMeK9u2FzM1jNk0Ff7v3j6M4w1yF7qX4",
+  apiKey: "AIzaSyAKMNx_EXOicnqVD0da5BBDMMDTXYSiJC8",
   authDomain: "atm-test-copy.firebaseapp.com",
   projectId: "atm-test-copy",
   storageBucket: "atm-test-copy.firebasestorage.app",
-  messagingSenderId: "1082081621999",
-  appId: "1:1082081621999:web:0d26e6dbf1c94d54dbb8eb"
+  messagingSenderId: "199641041045",
+  appId: "1:199641041045:web:caf5a9627d5c21352ef39c"
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const auth = firebase.auth();
-
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),3000); }
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
 async function doLogin(){
   const email=document.getElementById('loginEmail').value.trim();
   const pass=document.getElementById('loginPass').value;
@@ -196,7 +185,7 @@ async function loadAll(){
     const svSnap = await db.collection('settings').doc('site').collection('services').get().catch(()=>null);
     const svcs = svSnap ? svSnap.docs.map(d=>({id:d.id,...d.data()})) : [];
     document.getElementById('servicesList').innerHTML = svcs.map(s=>`<div class="border rounded-xl p-4 flex justify-between"><div><b>${esc(s.icon||'')} ${esc(s.name)}</b><div class="text-sm text-gray-500">${esc(s.desc||'')}</div></div><button onclick="delSub('services','${s.id}')" class="text-red-500 text-sm">Delete</button></div>`).join('') || '<p class="text-gray-500 text-sm">No services yet.</p>';
-  }catch(e){ console.log(e); toast('Error loading: '+e.message); }
+  }catch(e){ console.log(e); toast('Error: '+e.message); }
 }
 async function saveSettings(){
   const btn=document.getElementById('saveSetBtn'); btn.textContent='Saving...';
